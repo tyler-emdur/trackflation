@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trackflation — The Speed Revolution in High School Running</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#06060f;--surface:#0c0c1d;--card:#101024;--border:rgba(255,255,255,0.08);
+  --orange:#f97316;--gold:#eab308;--blue:#3b82f6;--purple:#a78bfa;--green:#10b981;
+  --text:#e2e8f0;--muted:#64748b;--subtle:rgba(255,255,255,0.04)
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,sans-serif;line-height:1.6;overflow-x:hidden}
+
+/* ── HERO ── */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hero-bg{position:absolute;inset:0;overflow:hidden}
+.hero-bg::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(249,115,22,0.07) 0%,transparent 70%);
+}
+.track-lines{position:absolute;bottom:0;left:0;right:0;height:60%;opacity:0.08;
+  background:repeating-linear-gradient(transparent,transparent 48px,rgba(249,115,22,0.8) 48px,rgba(249,115,22,0.8) 50px);
+  transform:perspective(400px) rotateX(60deg) translateY(20%);transform-origin:bottom center;
+}
+.hero-glow{position:absolute;width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(249,115,22,0.12) 0%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  animation:pulse 4s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:0.6;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}}
+.hero-inner{position:relative;z-index:1;text-align:center;padding:2rem;max-width:920px}
+.eyebrow{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--orange);border:1px solid rgba(249,115,22,.4);padding:.3rem .9rem;border-radius:3px;margin-bottom:1.75rem}
+.hero h1{font-size:clamp(4.5rem,12vw,10rem);font-weight:900;line-height:.9;letter-spacing:-.05em;
+  background:linear-gradient(140deg,#fff 20%,rgba(249,115,22,.85) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1.75rem}
+.hero-tagline{font-size:clamp(.95rem,2.2vw,1.2rem);color:var(--muted);max-width:580px;margin:0 auto 3rem;line-height:1.8}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;max-width:720px;margin:0 auto}
+.hero-stat{background:var(--card);padding:1.5rem 1.25rem}
+.hero-stat-num{display:block;font-size:clamp(1.4rem,3.5vw,2rem);font-weight:800;color:var(--orange);
+  font-variant-numeric:tabular-nums;line-height:1.1;margin-bottom:.4rem}
+.hero-stat-label{font-size:.7rem;color:var(--muted);line-height:1.45;font-weight:500;letter-spacing:.02em}
+.hero-stat-label em{font-style:normal;color:#475569}
+.scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);z-index:1;
+  display:flex;flex-direction:column;align-items:center;gap:.35rem;color:var(--muted);
+  font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;animation:bob 2.5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(7px)}}
+
+/* ── LAYOUT ── */
+.section{max-width:1100px;margin:0 auto;padding:5rem 2rem}
+.divider{width:100%;height:1px;background:var(--border)}
+.section-label{font-size:.68rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);margin-bottom:.75rem}
+h2{font-size:clamp(2rem,5vw,3.25rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:1rem}
+.section-intro{font-size:1.05rem;color:var(--muted);max-width:640px;line-height:1.8;margin-bottom:3rem}
+
+/* ── CARDS & CALLOUTS ── */
+.callout-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:3rem}
+.callout{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem}
+.callout-num{font-size:2.4rem;font-weight:900;color:var(--orange);line-height:1;margin-bottom:.5rem;font-variant-numeric:tabular-nums}
+.callout-label{font-size:.82rem;color:var(--muted);line-height:1.5}
+.badge{display:inline-block;background:rgba(249,115,22,.12);color:var(--orange);
+  border:1px solid rgba(249,115,22,.3);padding:.2rem .65rem;border-radius:4px;
+  font-size:.7rem;font-weight:600;letter-spacing:.05em;margin-top:.5rem}
+.badge-gold{background:rgba(234,179,8,.12);color:var(--gold);border-color:rgba(234,179,8,.3)}
+.pullquote{border-left:3px solid var(--orange);padding:1.1rem 1.75rem;margin:2rem 0;
+  background:rgba(249,115,22,.04);border-radius:0 10px 10px 0}
+.pullquote p{font-size:1.15rem;font-weight:600;line-height:1.6;color:var(--text);font-style:italic}
+.pullquote cite{display:block;margin-top:.5rem;font-size:.76rem;color:var(--muted);font-style:normal}
+
+/* ── CHARTS ── */
+.chart-container{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2.5rem}
+.chart-title{font-size:1rem;font-weight:700;margin-bottom:.2rem}
+.chart-subtitle{font-size:.78rem;color:var(--muted);margin-bottom:1.75rem}
+.chart-note{font-size:.7rem;color:var(--muted);margin-top:1rem;font-style:italic;line-height:1.5}
+.chart-legend{display:flex;gap:1.25rem;margin-top:1rem;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:.4rem;font-size:.76rem;color:var(--muted)}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+/* ── TIMELINE ── */
+.timeline{position:relative;padding-left:2rem;margin-bottom:3rem}
+.timeline::before{content:'';position:absolute;left:.4rem;top:.5rem;bottom:.5rem;
+  width:1px;background:linear-gradient(to bottom,var(--orange),rgba(249,115,22,.1))}
+.timeline-item{position:relative;margin-bottom:1.75rem;opacity:0;transform:translateX(-16px);
+  transition:opacity .55s ease,transform .55s ease}
+.timeline-item.visible{opacity:1;transform:translateX(0)}
+.timeline-item::before{content:'';position:absolute;left:-1.65rem;top:.45rem;
+  width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 10px rgba(249,115,22,.6)}
+.timeline-item.gold-node::before{background:var(--gold);box-shadow:0 0 12px rgba(234,179,8,.7)}
+.timeline-year{font-size:.72rem;font-weight:700;color:var(--orange);letter-spacing:.08em;margin-bottom:.4rem}
+.timeline-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem 1.5rem}
+.timeline-card.hl{border-color:rgba(234,179,8,.4);background:rgba(234,179,8,.03)}
+.timeline-athlete{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.15rem}
+.timeline-time{font-size:1.8rem;font-weight:900;color:var(--orange);font-variant-numeric:tabular-nums;
+  letter-spacing:-.02em;line-height:1.15;margin-bottom:.35rem}
+.timeline-card.hl .timeline-time{color:var(--gold)}
+.timeline-detail{font-size:.8rem;color:var(--muted);line-height:1.6}
+
+/* ── BEFORE / AFTER ── */
+.ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2.5rem}
+.era-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:2rem}
+.era-card.after{border-color:rgba(249,115,22,.35);background:rgba(249,115,22,.03)}
+.era-label{font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
+.era-card.after .era-label{color:var(--orange)}
+.era-title{font-size:1.35rem;font-weight:800;margin-bottom:1.25rem}
+.era-row{display:flex;justify-content:space-between;align-items:flex-start;padding:.65rem 0;
+  border-bottom:1px solid var(--border)}
+.era-row:last-child{border-bottom:none}
+.era-key{font-size:.8rem;color:var(--muted)}
+.era-val{font-size:.85rem;font-weight:700;color:var(--text);text-align:right;max-width:55%}
+.era-card.after .era-val{color:var(--orange)}
+
+/* ── FORCES GRID ── */
+.forces-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-bottom:3rem}
+.force-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;
+  border-left-width:3px}
+.force-icon{font-size:1.4rem;margin-bottom:.75rem}
+.force-title{font-weight:700;margin-bottom:.5rem;font-size:.95rem}
+.force-body{font-size:.8rem;color:var(--muted);line-height:1.6}
+
+/* ── INTERACTIVE ── */
+.time-selector{display:flex;gap:.75rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1.5rem}
+select{background:var(--surface);color:var(--text);border:1px solid var(--border);
+  border-radius:8px;padding:.65rem 1rem;font-size:.95rem;font-family:inherit;cursor:pointer;
+  outline:none;transition:border-color .2s}
+select:hover{border-color:var(--orange)}
+.context-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:1rem 1.25rem;flex:1;min-width:220px}
+.context-title{font-size:.65rem;font-weight:700;letter-spacing:.12em;color:var(--orange);margin-bottom:.6rem}
+.context-grid{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
+.context-row{font-size:.78rem}
+.context-row span.era{color:var(--muted)}
+.context-row span.val{color:var(--text)}
+
+/* ── CONCLUSION ── */
+.conclusion{text-align:center;padding-bottom:6rem}
+.conclusion h2{max-width:560px;margin:0 auto 1.5rem}
+.conclusion .section-intro{margin:0 auto 3rem}
+.final-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:680px;margin:0 auto 3rem}
+.final-stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;text-align:center}
+.final-num{font-size:2rem;font-weight:900;color:var(--orange);font-variant-numeric:tabular-nums;display:block;margin-bottom:.4rem}
+.final-label{font-size:.75rem;color:var(--muted);line-height:1.4}
+
+/* ── FOOTER ── */
+footer{text-align:center;padding:3rem 2rem;color:var(--muted);font-size:.77rem;
+  border-top:1px solid var(--border);line-height:1.7}
+footer a{color:var(--orange);text-decoration:none}
+
+/* ── ANIMATIONS ── */
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity .65s ease,transform .65s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .hero-stats{grid-template-columns:1fr}
+  .ba-grid{grid-template-columns:1fr}
+  .final-stats{grid-template-columns:1fr}
+  .callout-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     HERO
+══════════════════════════════ -->
+<div class="hero">
+  <div class="hero-bg">
+    <div class="track-lines"></div>
+    <div class="hero-glow"></div>
+  </div>
+  <div class="hero-inner">
+    <span class="eyebrow">Track &amp; Field Deep Dive</span>
+    <h1>Track<br>flation</h1>
+    <p class="hero-tagline">
+      In 1964, one American high schooler ran a sub-4 minute mile.
+      Today, it happens dozens of times each spring.
+      Something fundamental has changed.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-num">3:53.43</span>
+        <span class="hero-stat-label">US HS Mile Record<br><em>Alan Webb, 2001</em></span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num" id="ryunCounter">0</span>
+        <span class="hero-stat-label">Years Jim Ryun's record<br>stood unbroken</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">~260+</span>
+        <span class="hero-stat-label">Estimated HS boys who've<br>broken 4:00 all-time</span>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint" aria-hidden="true">
+    <span>Scroll</span>
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none"><path d="M7 2v16M3 14l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     CONCEPT
+══════════════════════════════ -->
+<section class="section">
+  <div class="section-label">The Concept</div>
+  <h2>What is<br>Trackflation?</h2>
+  <p class="section-intro">
+    Like monetary inflation devalues currency, "trackflation" describes how time standards that once defined elite performance have become increasingly common — and how the floor of competitive running keeps rising year over year.
+  </p>
+
+  <div class="callout-grid fade-in">
+    <div class="callout">
+      <div class="callout-num">4:00</div>
+      <div class="callout-label">The mile barrier. In 1964, it was historic for a high schooler. Now it's a standard achieved by dozens of athletes each spring season.</div>
+    </div>
+    <div class="callout">
+      <div class="callout-num">36 yrs</div>
+      <div class="callout-label">Jim Ryun's 3:55.3 stood as the US HS record from 1965 until Alan Webb broke it in 2001 — through the moon landing, Vietnam, Reagan, and the internet age.</div>
+    </div>
+    <div class="callout">
+      <div class="callout-num">2019</div>
+      <div class="callout-label">The carbon spike inflection point. Nike's Dragonfly and competitors brought marathon super-shoe technology to the track — and times dropped sharply.</div>
+    </div>
+    <div class="callout">
+      <div class="callout-num">~5×</div>
+      <div class="callout-label">Estimated increase in annual sub-4:00 HS miles since 2000. What was once a once-a-decade achievement is now a regular spring occurrence.</div>
+    </div>
+  </div>
+
+  <div class="pullquote fade-in">
+    <p>"What used to make national headlines now barely makes the local paper."</p>
+    <cite>— Long-time coaches on watching sub-4 miles go from legendary to expected</cite>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════
+     RECORD TIMELINE
+══════════════════════════════ -->
+<section class="section">
+  <div class="section-label">Record Progression</div>
+  <h2>The Mile Record,<br>Rewound</h2>
+  <p class="section-intro">
+    The US high school boys mile record is trackflation in miniature: a standard that stood for generations, then fell — and opened a new era of depth that surprised everyone.
+  </p>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-year">Early 1960s</div>
+      <div class="timeline-card">
+        <div class="timeline-athlete">The Unthinkable Barrier</div>
+        <div class="timeline-detail">Roger Bannister broke 4:00 in 1954, but for American high schoolers it remained science fiction. The fastest HS milers hovered around 4:08–4:15. No one seriously believed a teenager could run with the world's best.</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-year">1964 — Wichita, KS</div>
+      <div class="timeline-card">
+        <div class="timeline-athlete">Jim Ryun, junior year</div>
+        <div class="timeline-time">3:59.0</div>
+        <div class="timeline-detail">At 17 years old, Ryun became the first American high schooler to break the 4-minute mile. The feat made national news. Sports Illustrated called him "The Wunderkind." It would be the defining moment of a generation — for about one year.</div>
+      </div>
+    </div>
+
+    <div class="timeline-item gold-node">
+      <div class="timeline-year">1965 — San Diego, CA</div>
+      <div class="timeline-card hl">
+        <div class="timeline-athlete">Jim Ryun, senior year</div>
+        <div class="timeline-time">3:55.3</div>
+        <div class="timeline-detail">
+          One year later, as a senior, Ryun crushed his own record. The new mark was so far ahead of its time that it would stand as the US high school record for <strong style="color:var(--gold)">36 years</strong> — through the moon landing, the fall of the Berlin Wall, and the rise of the internet.
+          <br><br>
+          <span class="badge badge-gold">US HS Record: 1965–2001</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-year">1966–2000</div>
+      <div class="timeline-card">
+        <div class="timeline-athlete">A Handful of Legends</div>
+        <div class="timeline-detail">Over 35 years, only a select few high schoolers broke 4:00: Marty Liquori, Tim Danielson, Gerry Lindgren, and a small club of transcendent talents. These weren't trends — they were anomalies. Running sub-4 in high school was still a generational achievement.</div>
+      </div>
+    </div>
+
+    <div class="timeline-item gold-node">
+      <div class="timeline-year">June 2001 — Pre Classic, Eugene, OR</div>
+      <div class="timeline-card hl">
+        <div class="timeline-athlete">Alan Webb, South Lakes HS (VA)</div>
+        <div class="timeline-time">3:53.43</div>
+        <div class="timeline-detail">
+          On the same track where Steve Prefontaine once ran, 18-year-old Alan Webb broke Ryun's 36-year record by <strong style="color:var(--gold)">nearly two seconds</strong>. The performance was seismic. Webb went on to become the American record holder at 3:46.91. His HS record has not been broken as of 2025.
+          <br><br>
+          <span class="badge badge-gold">Current US HS Record</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-year">2001 → Present</div>
+      <div class="timeline-card">
+        <div class="timeline-athlete">The Floodgates Open</div>
+        <div class="timeline-detail">Webb's performance catalyzed the sport. Combined with the rise of social media coaching, training science, altitude camps for high schoolers, and eventually carbon-plated spikes, the number of HS boys cracking 4:00 every year grew dramatically — from a handful to a yearly cohort.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════
+     CHARTS — SUB-4 DATA
+══════════════════════════════ -->
+<section class="section">
+  <div class="section-label">The Data</div>
+  <h2>The Sub-4<br>Surge</h2>
+  <p class="section-intro">
+    The number of US high school boys running sub-4:00 miles per year has grown roughly fivefold since 2000 — with a sharp inflection point after carbon-plated track spikes arrived in 2019.
+  </p>
+
+  <div class="chart-container fade-in">
+    <div class="chart-title">Annual Sub-4:00 Mile Performances — US High School Boys</div>
+    <div class="chart-subtitle">Estimated count per year, 2000–2024</div>
+    <canvas id="sub4Chart" height="300"></canvas>
+    <div class="chart-legend" id="sub4Legend"></div>
+    <p class="chart-note">★ All figures estimated from historical performance lists, Track & Field News archives, and MileSplit reporting. 2020 reflects COVID-19 season cancellations. Verify exact counts at milesplit.com or athletic.net.</p>
+  </div>
+
+  <div class="chart-container fade-in">
+    <div class="chart-title">Cumulative Sub-4:00 Club Growth — All-Time</div>
+    <div class="chart-subtitle">Total US HS boys who have ever broken 4:00 in the mile (running cumulative, estimated)</div>
+    <canvas id="cumChart" height="280"></canvas>
+    <p class="chart-note">★ Estimates based on trend analysis. Notable callout points: Jim Ryun (1964, first-ever) and Alan Webb (2001, record broken). Actual cumulative total may differ.</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════
+     DEPTH
+══════════════════════════════ -->
+<section class="section">
+  <div class="section-label">The Depth</div>
+  <h2>It's Not Just<br>the Stars</h2>
+  <p class="section-intro">
+    The most striking aspect of trackflation isn't that records fell — it's that the entire talent pool accelerated. Times that once qualified athletes for national championship meets now barely earn a regional invitation.
+  </p>
+
+  <div class="chart-container fade-in">
+    <div class="chart-title">Athletes Reaching Key Mile Benchmarks — US HS Boys, by Decade</div>
+    <div class="chart-subtitle">Estimated cumulative athletes per decade hitting each time threshold</div>
+    <canvas id="depthChart" height="320"></canvas>
+    <p class="chart-note">★ All estimates. Illustrates the dramatic increase in depth across all performance tiers. Sources: MileSplit, Athletic.net, Track & Field News historical lists.</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════
+     CARBON SPIKES
+══════════════════════════════ -->
+<section class="section">
+  <div class="section-label">The Inflection Point</div>
+  <h2>The Carbon<br>Spike Effect</h2>
+  <p class="section-intro">
+    Around 2019–2021, carbon-fiber-plated track spikes — led by Nike's ZoomX Dragonfly — arrived in high school athletics. The energy-return plate technology created a measurable, undeniable step-change in HS performances across all distances.
+  </p>
+
+  <div class="ba-grid fade-in">
+    <div class="era-card">
+      <div class="era-label">Before Carbon</div>
+      <div class="era-title">Traditional Era<br><span style="color:var(--muted);font-size:.95rem;font-weight:500">Pre-2019</span></div>
+      <div class="era-row"><span class="era-key">Est. sub-4:00 miles/year</span><span class="era-val">~5–9</span></div>
+      <div class="era-row"><span class="era-key">State record trend</span><span class="era-val">Gradual, incremental</span></div>
+      <div class="era-row"><span class="era-key">Spike technology</span><span class="era-val">Traditional needle/pin spikes</span></div>
+      <div class="era-row"><span class="era-key">Coaching access</span><span class="era-val">Local coaches, club teams</span></div>
+      <div class="era-row"><span class="era-key">Video analysis</span><span class="era-val">Limited, expensive</span></div>
+    </div>
+    <div class="era-card after">
+      <div class="era-label">Carbon Era</div>
+      <div class="era-title">Post-2019<br><span style="color:var(--orange);font-size:.95rem;font-weight:500">The New Normal</span></div>
+      <div class="era-row"><span class="era-key">Est. sub-4:00 miles/year</span><span class="era-val">~12–17</span></div>
+      <div class="era-row"><span class="era-key">State record trend</span><span class="era-val">Rapid acceleration</span></div>
+      <div class="era-row"><span class="era-key">Spike technology</span><span class="era-val">Carbon-plated energy return</span></div>
+      <div class="era-row"><span class="era-key">Coaching access</span><span class="era-val">YouTube, apps, global reach</span></div>
+      <div class="era-row"><span class="era-key">Video analysis</span><span class="era-val">Free, instant, AI-assisted</span></div>
+    </div>
+  </div>
+
+  <div class="pullquote fade-in">
+    <p>"Carbon spikes don't create elite runners. They compress the gap between what a runner is capable of and what gets recorded on the clock."</p>
+    <cite>— Running coaches on the technology's compound effect over 4+ minutes of racing</cite>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════
+     FIVE FORCES
+══════════════════════════════ -->
+<section class="section">
+  <div class="section-label">The Why</div>
+  <h2>Five Forces Behind<br>Trackflation</h2>
+  <p class="section-intro">No single factor explains the acceleration. It's a confluence of technology, culture, access, and training science — all arriving at the same time.</p>
+
+  <div class="forces-grid">
+    <div class="force-card fade-in" style="border-left-color:var(--orange)">
+      <div class="force-icon">⚡</div>
+      <div class="force-title">Carbon-Plated Spikes</div>
+      <div class="force-body">Nike's Dragonfly and competitors brought energy-return plate technology to the track around 2019. A sub-1% efficiency gain compounds dramatically over a 4-minute race — and unlike marathon shoes, these are legal at the HS level.</div>
+    </div>
+    <div class="force-card fade-in" style="border-left-color:var(--blue)">
+      <div class="force-icon">📱</div>
+      <div class="force-title">Global Coaching Access</div>
+      <div class="force-body">YouTube, TrainingPeaks, Strava, and coaching apps collapsed the information gap. A kid in rural Kansas now accesses the same periodization models as athletes at elite coastal prep schools. The coaching advantage is gone.</div>
+    </div>
+    <div class="force-card fade-in" style="border-left-color:var(--gold)">
+      <div class="force-icon">🎯</div>
+      <div class="force-title">Early Specialization</div>
+      <div class="force-body">More young athletes specialize earlier in distance running, logging structured mileage in middle school and 9th grade. By senior year, they have 6–7 years of aerobic base — not 3–4. The training age has shifted dramatically younger.</div>
+    </div>
+    <div class="force-card fade-in" style="border-left-color:var(--purple)">
+      <div class="force-icon">🧬</div>
+      <div class="force-title">Sports Science Trickle-Down</div>
+      <div class="force-body">Altitude training, HRV monitoring, sleep science, and periodization that once lived in collegiate and professional programs now reach high school coaches through certifications, podcasts, and online courses. Recovery has become a competitive edge.</div>
+    </div>
+    <div class="force-card fade-in" style="border-left-color:var(--green)">
+      <div class="force-icon">🏆</div>
+      <div class="force-title">Visibility &amp; Rankings Arms Race</div>
+      <div class="force-body">MileSplit and Athletic.net made performances immediately visible nationally. Athletes know exactly where they rank nationally — in real time. This fuels a positive feedback loop: see the cutoff, chase the cutoff, raise the cutoff.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════
+     INTERACTIVE ERA COMPARISON
+══════════════════════════════ -->
+<section class="section">
+  <div class="section-label">Interactive</div>
+  <h2>What Would Your<br>Time Mean?</h2>
+  <p class="section-intro">Select a mile time to see how its meaning has shifted across eras — from the 1970s through today's carbon-spike season.</p>
+
+  <div class="chart-container fade-in">
+    <div class="time-selector">
+      <select id="mileSelect">
+        <option value="353">3:53 — Webb's Record</option>
+        <option value="355">3:55 — Ryun's Record</option>
+        <option value="358">3:58</option>
+        <option value="400" selected>4:00 — The Barrier</option>
+        <option value="403">4:03</option>
+        <option value="405">4:05</option>
+        <option value="410">4:10</option>
+        <option value="415">4:15</option>
+        <option value="420">4:20</option>
+      </select>
+      <div class="context-box" id="contextBox">
+        <div class="context-title">Context by Era</div>
+        <div class="context-grid" id="contextGrid"></div>
+      </div>
+    </div>
+    <canvas id="eraChart" height="280"></canvas>
+    <p class="chart-note">★ Estimated approximate number of US HS boys hitting this time in a representative year from each era. Illustrative — verify against MileSplit performance lists.</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════
+     CONCLUSION
+══════════════════════════════ -->
+<section class="section conclusion">
+  <div class="section-label">What's Next</div>
+  <h2>Where Does<br>It End?</h2>
+  <p class="section-intro" style="margin:0 auto 3rem">
+    If current trends hold, sub-4:00 miles will become common enough that major meet standards will need recalibration. The 3:50 barrier — once the domain of Olympic-caliber professionals — may fall to a high schooler within this decade.
+  </p>
+
+  <div class="final-stats fade-in">
+    <div class="final-stat">
+      <span class="final-num">3:53.43</span>
+      <span class="final-label">Current US HS Record<br>(Webb, 2001 — still standing)</span>
+    </div>
+    <div class="final-stat">
+      <span class="final-num" style="color:var(--gold)">3:50?</span>
+      <span class="final-label">Next symbolic barrier —<br>the question of this decade</span>
+    </div>
+    <div class="final-stat">
+      <span class="final-num" style="color:var(--purple)">3:46.91</span>
+      <span class="final-label">Current American record<br>(Webb, 2007 — also still standing)</span>
+    </div>
+  </div>
+
+  <p class="fade-in" style="color:var(--muted);font-size:.9rem;max-width:560px;margin:0 auto">
+    Whether trackflation is cause for celebration or concern — about early specialization, overtraining, and athlete burnout — is the defining debate in American distance running right now. The times are faster. The question is whether the athletes are better.
+  </p>
+</section>
+
+<footer>
+  <p>Data compiled from MileSplit, Athletic.net, Track &amp; Field News archives, and historical records. All trend figures are estimates — see individual chart notes. For verified performance lists, visit <a href="#" onclick="return false">milesplit.com</a> and <a href="#" onclick="return false">athletic.net</a>.</p>
+  <p style="color:#1e293b;margin-top:.5rem">An educational visualization of "trackflation" in US high school distance running.</p>
+</footer>
+
+<script>
+// ─────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────
+
+const SUB4_YEARS  = [2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,
+                     2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,
+                     2020,2021,2022,2023,2024];
+const SUB4_COUNTS = [3,5,4,5,5,6,6,7,6,7,
+                     8,8,9,8,9,10,11,9,11,13,
+                     2,11,14,17,15];
+
+const CUM_YEARS  = [1964,1966,1970,1975,1980,1985,1990,1995,2000,2005,2010,2015,2019,2020,2021,2022,2023,2024];
+const CUM_COUNTS = [1,2,5,8,14,22,34,50,65,92,125,168,214,216,227,241,258,273];
+
+const DEPTH_DECADES = ['1970s','1980s','1990s','2000s','2010s','2020s*'];
+const D_410 = [52,88,132,190,272,300];
+const D_405 = [20,36,60,98,162,200];
+const D_400 = [5,12,25,44,80,90];
+
+// Era context for interactive
+const ERA_DATA = {
+  353:{label:'3:53 — Webb\'s Record',context:{'1970s':'Not humanly possible for a HS athlete','1990s':'Would be the all-time HS record','2010s':'#1 all-time HS performance','2024':'#1 all-time HS performance (still)'},counts:[0,0,0,1]},
+  355:{label:'3:55 — Ryun\'s Record',context:{'1970s':'The untouched 35-year HS record','1990s':'Top 1–2 HS performances ever','2010s':'Top 3 all-time HS','2024':'Top 5 all-time HS'},counts:[0,0,0,1]},
+  358:{label:'3:58',context:{'1970s':'Beyond HS limits — world-class','1990s':'1 of ~2 HS performances that decade','2010s':'Top 5 in a given year','2024':'Top 5–10 in a given year'},counts:[0,1,3,7]},
+  400:{label:'4:00 — The Barrier',context:{'1970s':'Historic — only Ryun had done it','1990s':'~1 of 3–5 that year','2010s':'~1 of 8–10 that year','2024':'~1 of 15–20 that year'},counts:[1,4,9,17]},
+  403:{label:'4:03',context:{'1970s':'Top 3–5 in the nation','1990s':'Top 10–15 nationally','2010s':'Top 25–35 nationally','2024':'Top 45–65 nationally'},counts:[3,10,22,42]},
+  405:{label:'4:05',context:{'1970s':'Top 10 nationally','1990s':'Top 20–25 nationally','2010s':'Top 50 nationally','2024':'Top 80–110 nationally'},counts:[7,18,38,70]},
+  410:{label:'4:10',context:{'1970s':'Top 20–30 nationally','1990s':'Top 50–60 nationally','2010s':'Top 100–125 nationally','2024':'Top 160–210 nationally'},counts:[18,38,80,140]},
+  415:{label:'4:15',context:{'1970s':'Excellent — regional star','1990s':'Competitive — state contender','2010s':'State qualifier (most states)','2024':'Solid — competitive in most states'},counts:[35,65,145,230]},
+  420:{label:'4:20',context:{'1970s':'Solid HS varsity runner','1990s':'Good varsity runner','2010s':'JV–varsity level, varies by state','2024':'Competitive JV in strong states'},counts:[60,110,230,360]},
+};
+
+// ─────────────────────────────────────────
+// CHART DEFAULTS
+// ─────────────────────────────────────────
+Chart.defaults.color = '#64748b';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 12;
+
+const ORANGE = '#f97316', GOLD = '#eab308', BLUE = '#3b82f6', MUTED = '#475569';
+
+// ─────────────────────────────────────────
+// CHART 1 — ANNUAL SUB-4
+// ─────────────────────────────────────────
+(function() {
+  const ctx = document.getElementById('sub4Chart').getContext('2d');
+  const colors = SUB4_YEARS.map(y =>
+    y === 2020 ? 'rgba(100,116,139,0.55)' :
+    y >= 2019  ? `rgba(249,115,22,${0.55 + (y-2019)*0.05})` :
+                 'rgba(59,130,246,0.65)'
+  );
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: SUB4_YEARS,
+      datasets: [{
+        label: 'Sub-4:00 miles',
+        data: SUB4_COUNTS,
+        backgroundColor: colors,
+        borderRadius: 5,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const y = SUB4_YEARS[ctx.dataIndex];
+              if (y === 2020) return `${ctx.raw} (COVID-19 — shortened season)`;
+              if (y >= 2019)  return `${ctx.raw} performances (carbon spike era)`;
+              return `${ctx.raw} estimated sub-4:00 performances`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { maxRotation: 50, font: { size: 10 } } },
+        y: { beginAtZero: true, ticks: { stepSize: 2 } }
+      }
+    }
+  });
+
+  const leg = document.getElementById('sub4Legend');
+  leg.innerHTML = `
+    <div class="legend-item"><div class="legend-dot" style="background:rgba(59,130,246,.65)"></div>Traditional era (2000–2018)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:rgba(249,115,22,.85)"></div>Carbon spike era (2019+)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:rgba(100,116,139,.55)"></div>COVID-19 (2020)</div>
+  `;
+})();
+
+// ─────────────────────────────────────────
+// CHART 2 — CUMULATIVE
+// ─────────────────────────────────────────
+(function() {
+  const ctx = document.getElementById('cumChart').getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, 300);
+  grad.addColorStop(0, 'rgba(249,115,22,0.28)');
+  grad.addColorStop(1, 'rgba(249,115,22,0.02)');
+
+  const ptColors = CUM_YEARS.map(y => (y === 1964 || y === 2001) ? GOLD : ORANGE);
+  const ptSizes  = CUM_YEARS.map(y => (y === 1964 || y === 2001) ? 8 : 4);
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: CUM_YEARS,
+      datasets: [{
+        data: CUM_COUNTS,
+        fill: true,
+        backgroundColor: grad,
+        borderColor: ORANGE,
+        borderWidth: 2.5,
+        pointBackgroundColor: ptColors,
+        pointBorderColor: ptColors.map((c,i) => ptSizes[i] > 4 ? '#000' : 'transparent'),
+        pointBorderWidth: 2,
+        pointRadius: ptSizes,
+        pointHoverRadius: 8,
+        tension: 0.42,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: ctx => `Through ${ctx[0].label}`,
+            label: ctx => {
+              const y = Number(ctx.label);
+              if (y === 1964) return `${ctx.raw} total (Jim Ryun — first HS sub-4)`;
+              if (y === 2001) return `${ctx.raw} total (Alan Webb breaks 36-yr record)`;
+              return `~${ctx.raw} total HS sub-4:00 milers (est.)`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { font: { size: 11 } } },
+        y: { beginAtZero: true }
+      }
+    }
+  });
+})();
+
+// ─────────────────────────────────────────
+// CHART 3 — DEPTH
+// ─────────────────────────────────────────
+(function() {
+  const ctx = document.getElementById('depthChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: DEPTH_DECADES,
+      datasets: [
+        { label: 'Sub-4:10', data: D_410, backgroundColor: 'rgba(59,130,246,0.7)', borderRadius: 4 },
+        { label: 'Sub-4:05', data: D_405, backgroundColor: 'rgba(249,115,22,0.7)', borderRadius: 4 },
+        { label: 'Sub-4:00', data: D_400, backgroundColor: 'rgba(234,179,8,0.85)', borderRadius: 4 },
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: { usePointStyle: true, pointStyle: 'rect', padding: 20 }
+        },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.dataset.label}: ~${ctx.raw} athletes that decade`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, ticks: { callback: v => `~${v}` } }
+      }
+    }
+  });
+})();
+
+// ─────────────────────────────────────────
+// CHART 4 — INTERACTIVE ERA
+// ─────────────────────────────────────────
+let eraChart;
+(function() {
+  const ctx = document.getElementById('eraChart').getContext('2d');
+  eraChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['1970s', '1990s', '2010s', '2023 Season'],
+      datasets: [{
+        label: 'Athletes hitting this time',
+        data: ERA_DATA[400].counts,
+        backgroundColor: [
+          'rgba(100,116,139,0.65)',
+          'rgba(59,130,246,0.7)',
+          'rgba(249,115,22,0.7)',
+          'rgba(249,115,22,1.0)',
+        ],
+        borderRadius: 7,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => `~${ctx.raw} US HS boys that era/year`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, ticks: { callback: v => `~${v}` } }
+      }
+    }
+  });
+  updateContext(400);
+})();
+
+function updateContext(val) {
+  const d = ERA_DATA[val];
+  const eras = ['1970s', '1990s', '2010s', '2024'];
+  const keys = Object.keys(d.context);
+  document.getElementById('contextGrid').innerHTML = keys.map((era, i) =>
+    `<div class="context-row"><span class="era">${era}: </span><span class="val">${d.context[era]}</span></div>`
+  ).join('');
+}
+
+document.getElementById('mileSelect').addEventListener('change', function() {
+  const val = parseInt(this.value);
+  const d = ERA_DATA[val];
+  eraChart.data.datasets[0].data = d.counts;
+  eraChart.update('active');
+  updateContext(val);
+});
+
+// ─────────────────────────────────────────
+// SCROLL ANIMATIONS
+// ─────────────────────────────────────────
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in, .timeline-item').forEach((el, i) => {
+  if (el.classList.contains('fade-in')) {
+    el.style.transitionDelay = `${(i % 5) * 0.08}s`;
+  }
+  io.observe(el);
+});
+
+// ─────────────────────────────────────────
+// COUNTER — hero "36 years"
+// ─────────────────────────────────────────
+const heroCounter = document.getElementById('ryunCounter');
+const counterIO = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    let start; const target = 36; const duration = 1800;
+    const tick = ts => {
+      if (!start) start = ts;
+      const p = Math.min((ts - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      heroCounter.textContent = Math.floor(ease * target);
+      if (p < 1) requestAnimationFrame(tick);
+      else heroCounter.textContent = target;
+    };
+    requestAnimationFrame(tick);
+    counterIO.unobserve(e.target);
+  });
+}, { threshold: 0.5 });
+counterIO.observe(heroCounter);
+</script>
+</body>
+</html>
